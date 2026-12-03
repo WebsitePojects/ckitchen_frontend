@@ -7,14 +7,18 @@ type DocumentWithTransitions = Document & {
   startViewTransition?: (update: () => void) => unknown
 }
 
+/** Where the reveal circle grows from. Defaults to the top-right (toggle/menu corner). */
+type Origin = { x: number; y: number }
+
 /**
- * Applies a theme with a short crossfade (View Transitions; timing in index.css).
+ * Applies a theme with an expanding-circle reveal that grows from `origin` (the control the
+ * user clicked), via the View Transitions API — the new theme wipes over the old one.
  * Instant when the browser lacks View Transitions or the user prefers reduced motion.
  */
 export function useThemeSwitch() {
   const { theme, resolvedTheme, setTheme } = useTheme()
 
-  function switchTo(next: 'light' | 'dark' | 'system') {
+  function switchTo(next: 'light' | 'dark' | 'system', origin?: Origin) {
     const resolvedNext =
       next === 'system' ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : next
     const apply = () => {
@@ -30,10 +34,25 @@ export function useThemeSwitch() {
       apply()
       return
     }
+    // Seed the reveal circle: centre = click point, radius = farthest viewport corner so it
+    // covers the screen. index.css reads these vars in the ::view-transition-new keyframes.
+    const x = origin?.x ?? window.innerWidth - 48
+    const y = origin?.y ?? 48
+    const r = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+    const root = document.documentElement.style
+    root.setProperty('--theme-x', `${x}px`)
+    root.setProperty('--theme-y', `${y}px`)
+    root.setProperty('--theme-r', `${r}px`)
     doc.startViewTransition(apply)
   }
 
   return { theme, resolvedTheme, switchTo }
+}
+
+/** Centre point of the event's element — the reveal origin for a clicked control. */
+export function eventOrigin(e: { currentTarget: HTMLElement }): Origin {
+  const r = e.currentTarget.getBoundingClientRect()
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
 }
 
 /** One-click light/dark switch for the header (Light/Dark/System lives in the person menu). */
@@ -47,7 +66,7 @@ export default function ThemeToggle({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={() => switchTo(isDark ? 'light' : 'dark')}
+      onClick={(e) => switchTo(isDark ? 'light' : 'dark', eventOrigin(e))}
       className={cn(
         'grid h-ws-control w-ws-control place-items-center rounded-md text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground',
         className,

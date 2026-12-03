@@ -40,45 +40,50 @@
     --warn-text: 39 100% 27%;          /* #8A5A00 5.30:1 */
     --star: 42 86% 45%;                /* art only */
 
-    --sidebar-background: 43 100% 99%;
+    /* Light chrome (2026-11-29): nav + header are a deeper warm panel so they read as
+       chrome, with the paper canvas lighter between them and white cards lifting on top. */
+    --sidebar-background: 44 26% 90%;  /* chrome #EDE7DA, deeper than the #F5F2EA canvas */
     --sidebar-foreground: 153 21% 10%;
-    --sidebar-border: 41 28% 85%;
-    --sidebar-accent: 42 34% 89%;
+    --sidebar-border: 41 24% 82%;      /* #DDD4C2 */
+    --sidebar-accent: 42 30% 84%;      /* nav hover/active #E5DCC9 (reads on the chrome) */
     --sidebar-accent-foreground: 161 87% 24%;
 
     color-scheme: light;
   }
 
   .dark {
-    --background: 156 20% 5%;          /* canvas #0A0F0D night */
-    --foreground: 137 18% 92%;         /* ink #E8EFEA 16.53:1 */
-    --card: 154 17% 8%;                /* surface #111815 */
+    /* Dark layering (2026-11-29): chrome darkest → canvas → cards lift lightest.
+       Sidebar/topbar are the near-black green chrome; the content canvas is a lighter
+       green-black; cards raise above it. All ink is #E8EFEA (>12:1 on every surface). */
+    --background: 158 18% 7%;          /* canvas #0F1915 (lighter than chrome, cards lift off it) */
+    --foreground: 137 18% 92%;         /* ink #E8EFEA 14.7:1 on canvas */
+    --card: 156 15% 11%;               /* surface #18211D 12.4:1 */
     --card-foreground: 137 18% 92%;
-    --popover: 150 16% 10%;            /* raised #151D19 */
+    --popover: 154 15% 13%;            /* raised #1D2824 */
     --popover-foreground: 137 18% 92%;
     --primary: 158 64% 52%;            /* fill #34D399, ink on it #04261A 8.42:1 */
     --primary-foreground: 159 81% 8%;
-    --secondary: 150 17% 11%;          /* active #18221D */
+    --secondary: 154 14% 14%;          /* active #1F2A26 */
     --secondary-foreground: 137 18% 92%;
-    --muted: 150 17% 11%;
-    --muted-foreground: 146 9% 65%;    /* muted #9DADA4 8.23:1 (7.68:1 on surface) */
-    --accent: 150 17% 11%;
+    --muted: 154 14% 14%;
+    --muted-foreground: 146 10% 66%;   /* muted #9FB0A6 7.3:1 on canvas */
+    --accent: 154 14% 14%;
     --accent-foreground: 137 18% 92%;
     --destructive: 7 62% 46%;          /* fill #BE4230, white 4.9:1 */
     --destructive-foreground: 0 0% 100%;
-    --border: 153 11% 15%;             /* hairline #232C28 (decorative) */
-    --input: 148 9% 39%;               /* field edge #5B6E64 3.31:1 on surface */
+    --border: 153 12% 17%;             /* hairline #28322D (decorative) */
+    --input: 148 9% 40%;               /* field edge #5D7067 */
     --ring: 155 77% 64%;
 
-    --ink-accent: 155 77% 64%;         /* #5EEAB0 12.76:1 */
-    --danger-text: 7 100% 74%;         /* #FF8A7A 8.43:1 */
-    --warn-text: 42 86% 63%;           /* #F2C14E 11.51:1 */
+    --ink-accent: 155 77% 64%;         /* #5EEAB0 11.4:1 */
+    --danger-text: 7 100% 74%;         /* #FF8A7A */
+    --warn-text: 42 86% 63%;           /* #F2C14E */
     --star: 42 86% 63%;
 
-    --sidebar-background: 154 17% 8%;
+    --sidebar-background: 162 30% 4%;  /* chrome #070F0B — darkest layer (nav + header) */
     --sidebar-foreground: 137 18% 92%;
-    --sidebar-border: 153 11% 15%;
-    --sidebar-accent: 150 17% 11%;
+    --sidebar-border: 156 18% 11%;     /* #17231D visible on the dark chrome */
+    --sidebar-accent: 156 16% 13%;     /* nav hover/active #1B2721 */
     --sidebar-accent-foreground: 155 77% 64%;
 
     color-scheme: dark;
@@ -222,13 +227,39 @@
 }
 
 @layer components {
+  /* ── Canvas depth: one very soft emerald glow from the top so the large content area
+     isn't a flat slab. Kept low-alpha (TV-safe: no banding, no shimmer, no noise). ── */
+  .app-canvas {
+    background-color: hsl(var(--background));
+    /* Two layers: a soft emerald glow from the top, and a faint dot grid so the large
+       content area reads as a textured surface, not a flat slab. Both low-contrast and
+       coarse (22px) — visible up close, calm from across a room (TV-safe). */
+    background-image:
+      radial-gradient(130% 80% at 50% -12%, hsl(var(--primary) / 0.1), transparent 55%),
+      radial-gradient(hsl(var(--foreground) / 0.05) 1.1px, transparent 1.3px);
+    background-size: 100% 100%, 22px 22px;
+    background-attachment: local;
+  }
+  /* Chrome (sidebar/header) gets a faint top-down gradient for a sense of elevation. */
+  .app-chrome {
+    background-image: linear-gradient(180deg, hsl(var(--primary) / 0.04), transparent 28%);
+  }
+  /* Gentle per-page reveal on navigation (subtle; starts at 0.6 opacity, never blanks). */
+  .page-enter {
+    animation: page-enter 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes page-enter {
+    from { opacity: 0.6; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
   /* ── Ledger layout: hairlines before cards (elegant-design-for-system §12) ── */
   .eyebrow {
-    @apply text-ws-micro font-medium uppercase text-muted-foreground;
-    letter-spacing: 0.08em;
+    @apply font-display text-ws-micro font-medium uppercase text-muted-foreground;
+    letter-spacing: 0.12em;
   }
   .display-title {
-    @apply text-ws-title font-semibold tracking-tight text-foreground;
+    @apply font-display text-ws-title font-semibold tracking-tight text-foreground;
   }
   /* Header underline: one hairline (the class name predates the corporate restyle). */
   .rule-double {
@@ -284,11 +315,26 @@
 .dark .auth-art-dark { display: block; }
 .dark .auth-art-light { display: none; }
 
-/* ── Theme switch: a short crossfade (the browser's default view transition), ThemeToggle.tsx ── */
-::view-transition-old(root),
+/* ── Theme switch: the new theme wipes in as a circle growing from the clicked control
+   (origin + radius set by ThemeToggle.tsx). The old theme holds still underneath. ── */
+:root {
+  --theme-x: 100%;
+  --theme-y: 0%;
+  --theme-r: 150vmax;
+}
+::view-transition-old(root) {
+  animation: none;
+}
 ::view-transition-new(root) {
-  animation-duration: 180ms;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation: ck-theme-reveal 520ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes ck-theme-reveal {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
+  }
 }
 
 /* ── Scrollbars follow the theme ── */

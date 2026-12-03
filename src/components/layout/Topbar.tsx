@@ -56,7 +56,7 @@ export default function Topbar({ mobileNavOpen, onMobileNavChange }: TopbarProps
   const showOutletSwitcher = isHqScope || outlets.length > 1
 
   return (
-    <header className="relative z-10 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card/85 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/70 sm:px-6">
+    <header className="app-chrome relative z-10 flex h-16 shrink-0 items-center gap-3 border-b border-sidebar-border bg-sidebar/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-sidebar/75 sm:px-6">
       <Sheet open={mobileNavOpen} onOpenChange={onMobileNavChange}>
         <button
           type="button"

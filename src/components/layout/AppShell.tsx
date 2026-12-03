@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { WifiOff } from 'lucide-react'
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Toaster } from '../ui/sonner'
 import { getSocket, initSocket, onSocketEvent, onSocketStatusChange } from '../../lib/socket'
@@ -27,6 +27,7 @@ import PageFallback from './PageFallback'
  *     separate concern and deliberately stays here (dedupe per order_id).
  */
 export default function AppShell() {
+  const { pathname } = useLocation()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   // Desktop rail preference is per device; storage may be blocked (private mode), so guard it.
   const [railCollapsed, setRailCollapsed] = useState(() => {
@@ -109,10 +110,13 @@ export default function AppShell() {
                   Reconnecting… realtime updates paused
                 </div>
               )}
-              <main className="flex-1 overflow-y-auto">
-                {/* Page chunks load lazily; the shell stays put while a page arrives. */}
+              <main className="app-canvas flex-1 overflow-y-auto">
+                {/* Page chunks load lazily; the shell stays put while a page arrives.
+                    Keyed by route so each page does one gentle fade-in on navigation. */}
                 <Suspense fallback={<PageFallback />}>
-                  <Outlet />
+                  <div key={pathname} className="page-enter min-h-full">
+                    <Outlet />
+                  </div>
                 </Suspense>
               </main>
               <MobileTabBar />

@@ -40,6 +40,16 @@ export default function Login() {
     if (authError?.code === 'NOT_INVITED' && pendingJoinToken()) navigate('/join', { replace: true })
   }, [authError, navigate])
 
+  // Local dev only: auto sign-in with the seeded account from .env.local (never in builds).
+  const autoLoginTried = useRef(false)
+  useEffect(() => {
+    const devEmail = import.meta.env.VITE_DEV_AUTOLOGIN_EMAIL as string | undefined
+    const devPassword = import.meta.env.VITE_DEV_AUTOLOGIN_PASSWORD as string | undefined
+    if (!import.meta.env.DEV || !devEmail || !devPassword || user || autoLoginTried.current) return
+    autoLoginTried.current = true
+    login(devEmail, devPassword).catch((err: unknown) => setError(err instanceof Error ? err.message : 'Dev auto-login failed'))
+  }, [login, user])
+
   // Start waking the backend as soon as the login page loads (cold-start mitigation).
   useEffect(() => {
     warmUpApi()
