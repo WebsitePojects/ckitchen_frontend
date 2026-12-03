@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { History, Pencil, UserX } from 'lucide-react'
-import { get } from '../lib/api'
+import { get, patch } from '../lib/api'
 import { cn } from '../lib/utils'
 import { useAuth } from '../auth/AuthContext'
 import { usePermissions } from '../context/PermissionsContext'
@@ -174,9 +174,10 @@ export default function MyProfile() {
   // A role without Employees access would be bounced by the target page, so show text instead of a dead link.
   const canOpenEmployee = canAccessPage('/employees')
 
-  function handleSaved(next: MyProfileData) {
-    queryClient.setQueryData(MY_PROFILE_KEY, next)
-    updateUserName(next.name)
+  async function saveName(name: string) {
+    const { data } = await patch<MyProfileData>('/me/profile', { name })
+    queryClient.setQueryData(MY_PROFILE_KEY, data)
+    updateUserName(data.name)
   }
 
   return (
@@ -275,7 +276,14 @@ export default function MyProfile() {
         </TabsContent>
       </Tabs>
 
-      <EditNameDialog open={editOpen} currentName={profile.name} onOpenChange={setEditOpen} onSaved={handleSaved} />
+      <EditNameDialog
+        open={editOpen}
+        currentName={profile.name}
+        onOpenChange={setEditOpen}
+        title="Edit name"
+        description="This is the name other people see across ORION."
+        saveName={saveName}
+      />
     </PageContainer>
   )
 }

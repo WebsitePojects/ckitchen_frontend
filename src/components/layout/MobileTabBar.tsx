@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { LayoutGrid, LogOut, Monitor, Moon, Sun, UserRound } from 'lucide-react'
+import { LayoutGrid, LogOut, Monitor, Moon, Sun, UserRound, Users } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
+import { canManageTeam } from '../../auth/access'
 import { usePermissions } from '../../context/PermissionsContext'
 import { cn } from '../../lib/utils'
 import { Sheet, SheetContent, SheetTitle } from '../ui/sheet'
@@ -97,6 +98,16 @@ export default function MobileTabBar() {
             <UserRound className="h-5 w-5 text-ink-accent" aria-hidden />
             <span className="min-w-0 flex-1 truncate">My profile</span>
           </NavLink>
+          {canManageTeam(user?.role) && (
+            <NavLink
+              to="/team"
+              onClick={() => setMenuOpen(false)}
+              className="mt-2 flex h-12 items-center gap-3 rounded-2xl bg-secondary px-4 text-sm font-medium text-foreground active:scale-[0.98]"
+            >
+              <Users className="h-5 w-5 text-ink-accent" aria-hidden />
+              <span className="min-w-0 flex-1 truncate">My team</span>
+            </NavLink>
+          )}
           <ul className="mt-4 grid grid-cols-3 gap-2">
             {rest.map(({ to, label, icon: Icon }, index) => (
               <li key={to} className="animate-fade-in-up" style={{ animationDelay: `${index * 40}ms`, animationFillMode: 'both' }}>

@@ -28,6 +28,7 @@ const Printers = lazyPage('/printers')
 const UsersPage = lazyPage('/users')
 const UserProfile = lazyPage('/user-profile')
 const MyProfile = lazyPage('/my-profile')
+const MyTeam = lazyPage('/my-team')
 const Orders = lazyPage('/orders')
 const Pos = lazyPage('/pos')
 const Brands = lazyPage('/brands')
@@ -109,6 +110,9 @@ export default function App() {
                     from the RBAC page matrix and sits outside <RequireAccess>. The API only
                     ever returns the caller's own data. */}
                 <Route path="profile" element={<MyProfile />} />
+                {/* Manager-only rename screen: self-gated like profile (not in the RBAC page matrix);
+                    the API re-checks the role and which people each manager may edit. */}
+                <Route path="team" element={<MyTeam />} />
                 {/* Brand performance + comparison (D59) — self-gate on '/brands' for the same
                     raw-pathname reason as employees/:id. 'compare' is matched before ':id'. */}
                 <Route path="brands/compare" element={<BrandCompare />} />

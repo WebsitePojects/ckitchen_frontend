@@ -37,6 +37,7 @@ export const PAGE_LOADERS: Record<string, Loader> = {
   '/users': () => import('../pages/Users'),
   '/user-profile': () => import('../pages/UserProfile'),
   '/my-profile': () => import('../pages/MyProfile'),
+  '/my-team': () => import('../pages/MyTeam'),
   '/audit': () => import('../pages/AuditTrail'),
   '/reports': () => import('../pages/Analytics'),
   '/outlets': () => import('../pages/Outlets'),

@@ -1,28 +1,33 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { toast } from 'sonner'
-import { patch } from '../../lib/api'
 import { useSubmitGuard } from '../../hooks/useSubmitGuard'
 import { Button } from '../ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
 import { Input } from '../ui/input'
 import { errMsg } from '../users/userShared'
-import type { MyProfileData } from './myProfileShared'
 
-// Mirrors the server's 1..120 trimmed-length rule (PATCH /me/profile).
+// Mirrors the server's 1..120 trimmed-length rule (PATCH /me/profile and /team/users/:id).
 const NAME_MAX = 120
 
-/** Lets a person change their own display name; nothing else on the account is self-editable. */
+/**
+ * Display-name editor shared by My profile (own name) and My team (a report's name).
+ * The caller owns the request via `saveName`; it must reject on failure so the error shows inline.
+ */
 export default function EditNameDialog({
   open,
   currentName,
   onOpenChange,
-  onSaved,
+  title,
+  description,
+  saveName,
 }: {
   open: boolean
   currentName: string
   onOpenChange: (open: boolean) => void
-  onSaved: (profile: MyProfileData) => void
+  title: string
+  description: string
+  saveName: (name: string) => Promise<void>
 }) {
   const [name, setName] = useState(currentName)
   const [formError, setFormError] = useState<string | null>(null)
@@ -43,12 +48,11 @@ export default function EditNameDialog({
     if (!canSave) return
     setFormError(null)
     try {
-      const { data } = await patch<MyProfileData>('/me/profile', { name: trimmed })
+      await saveName(trimmed)
       toast.success('Name updated')
-      onSaved(data)
       onOpenChange(false)
     } catch (err) {
-      setFormError(errMsg(err, 'Could not update your name.'))
+      setFormError(errMsg(err, 'Could not update the name.'))
     }
   })
 
@@ -62,16 +66,16 @@ export default function EditNameDialog({
     <Dialog open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Edit name</DialogTitle>
-          <DialogDescription>This is the name other people see across ORION.</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="space-y-1.5">
-            <label htmlFor="my-profile-name" className="text-xs font-medium text-muted-foreground">
+            <label htmlFor="edit-name-input" className="text-xs font-medium text-muted-foreground">
               Display name
             </label>
             <Input
-              id="my-profile-name"
+              id="edit-name-input"
               className="h-11 sm:h-9"
               value={name}
               maxLength={NAME_MAX}

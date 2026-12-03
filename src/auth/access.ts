@@ -140,6 +140,16 @@ export function canAccess(role: UserRole, path: string): boolean {
 }
 
 /**
+ * Managers who may rename the staff below them ("My team"). Deliberately excludes OWNER:
+ * the owner edits people from Users & Roles, which also covers email, role and outlets.
+ */
+export function canManageTeam(role: UserRole | undefined): boolean {
+  if (!role) return false
+  const normalized = normalizeRole(role)
+  return normalized === 'OUTLET_MANAGER' || normalized === 'BRAND_MANAGER'
+}
+
+/**
  * True if `userRole` (v1 or v2 token) is a member of `allowed` (v2 role
  * names), after normalizing through ROLE_ALIASES. OWNER (+ legacy
  * SUPER_ADMIN, via the alias) always passes, mirroring `canAccess`'s
