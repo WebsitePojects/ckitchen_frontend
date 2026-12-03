@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -20,18 +20,16 @@ import {
   MoreVertical,
   Pencil,
   MapPin,
-  History,
-  BarChart3,
+  UserRound,
   Plus,
   Send,
 } from 'lucide-react'
-import { get, post, patch, put } from '../lib/api'
+import { get, post, put } from '../lib/api'
 import { useAuth } from '../auth/AuthContext'
 import { hasRole } from '../auth/access'
 import { useOutlet } from '../context/OutletContext'
 import type { OutletSummary } from '../context/OutletContext'
 import { NAV_GROUPS } from '../components/layout/nav-items'
-import UserPerformanceDialog from '../components/UserPerformanceDialog'
 import PageContainer from '../components/layout/PageContainer'
 import PageHeader from '../components/common/PageHeader'
 import KpiCard from '../components/common/KpiCard'
@@ -79,33 +77,26 @@ import InviteLinkDialog, { type InviteLinkInfo } from '../components/users/Invit
 import JoinLinksPanel, { CreateJoinLinkDialog } from '../components/users/JoinLinksPanel'
 import OutletMultiSelect from '../components/users/OutletMultiSelect'
 import { ROLES_V2, ROLE_LABEL } from '../components/users/roles'
+import {
+  EditUserDialog,
+  OutletAccessDialog,
+  ResetPasswordDialog,
+  canResendInvite,
+  useUserAccountActions,
+} from '../components/users/UserDialogs'
+import {
+  ADMIN_USERS_KEY,
+  ROLE_CLASS,
+  ROLE_CLASS_FALLBACK,
+  errMsg,
+  fmtLastLogin,
+  initials,
+} from '../components/users/userShared'
+import type { AdminUser } from '../components/users/userShared'
 
 // ---------------------------------------------------------------------------
-// Types (mirror backend admin API — ckitchen_backend src/modules/admin/routes.ts)
+// Types (AdminUser lives in components/users/userShared.ts)
 // ---------------------------------------------------------------------------
-
-interface AdminUser {
-  id: string
-  name: string
-  email: string
-  role: string
-  status: 'ACTIVE' | 'BLOCKED'
-  createdAt: string
-  lastLoginAt: string | null
-  outletIds: string[]
-  brandIds: string[]
-  /** Has signed in with Clerk at least once (absent on older APIs). */
-  clerkLinked?: boolean
-}
-
-interface ActivityRow {
-  id: string
-  action: string
-  description: string | null
-  entityType: string | null
-  entityId: string | null
-  createdAt: string
-}
 
 interface RbacEntry {
   role: string
@@ -122,26 +113,6 @@ interface RbacResponse {
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-
-const ROLE_CLASS: Record<string, string> = {
-  // v1
-  SUPER_ADMIN: 'bg-emerald-500/15 text-ink-accent border-emerald-500/30',
-  BRAND_MANAGER: 'bg-blue-500/15 text-blue-700 dark:text-blue-400 border-blue-500/30',
-  KITCHEN_STAFF: 'bg-amber-500/15 text-warn-text border-amber-500/30',
-  WAREHOUSE: 'bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30',
-  SUPPLIER_COORDINATOR: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/30',
-  ACCOUNTANT: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30',
-  RIDER: 'bg-zinc-500/15 text-foreground border-zinc-500/30',
-  // v2
-  OWNER: 'bg-emerald-500/15 text-ink-accent border-emerald-500/30',
-  OUTLET_MANAGER: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 border-indigo-500/30',
-  KITCHEN_CREW: 'bg-amber-500/15 text-warn-text border-amber-500/30',
-  WAREHOUSE_MAIN: 'bg-violet-500/15 text-violet-700 dark:text-violet-400 border-violet-500/30',
-  WAREHOUSE_OUTLET: 'bg-purple-500/15 text-purple-700 dark:text-purple-400 border-purple-500/30',
-  PURCHASING: 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border-cyan-500/30',
-  HR: 'bg-pink-500/15 text-pink-700 dark:text-pink-400 border-pink-500/30',
-  ACCOUNTING: 'bg-teal-500/15 text-teal-700 dark:text-teal-400 border-teal-500/30',
-}
 
 const SECURITY_CONTROLS = [
   { id: '2fa', icon: ShieldCheck, label: 'Two-Factor Authentication (2FA)', desc: 'Require a second factor at login.', on: false },
@@ -175,29 +146,6 @@ function pageLabel(pageKey: string): string {
       .replace(/-/g, ' ')
       .replace(/\b\w/g, (c) => c.toUpperCase())
   )
-}
-
-function initials(name: string) {
-  return name.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()
-}
-
-function fmtLastLogin(iso: string | null): string {
-  if (!iso) return 'Never'
-  return new Date(iso).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
-}
-
-function fmtActivityTime(iso: string): string {
-  return new Date(iso).toLocaleString([], {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  })
-}
-
-function errMsg(e: unknown, fallback: string): string {
-  return e instanceof Error ? e.message : fallback
 }
 
 // ---------------------------------------------------------------------------
@@ -354,336 +302,6 @@ function CreateUserDialog({
 }
 
 // ---------------------------------------------------------------------------
-// Edit User dialog (name / email / role)
-// ---------------------------------------------------------------------------
-
-function EditUserDialog({
-  target,
-  onOpenChange,
-  onSaved,
-}: {
-  target: AdminUser | null
-  onOpenChange: (open: boolean) => void
-  onSaved: () => void
-}) {
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (target) {
-      setName(target.name)
-      setEmail(target.email)
-      setRole(target.role)
-      setFormError(null)
-    }
-  }, [target])
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    if (submitting) return
-    if (!target) return
-    if (!name.trim() || !email.trim() || !role) {
-      setFormError('Name, email, and role are required.')
-      return
-    }
-    setSubmitting(true)
-    setFormError(null)
-    try {
-      await patch(`/admin/users/${target.id}`, { name: name.trim(), email: email.trim(), role })
-      toast.success(`${name.trim()} updated`)
-      onOpenChange(false)
-      onSaved()
-    } catch (err) {
-      setFormError(errMsg(err, 'Failed to update user.'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  // A stray legacy (v1) role on the target user won't be in ROLES_V2 — surface
-  // it anyway so the select shows the user's actual current role.
-  const roleOptions = target && !ROLES_V2.includes(target.role) ? [target.role, ...ROLES_V2] : ROLES_V2
-
-  return (
-    <Dialog open={target != null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>Edit User</DialogTitle>
-        </DialogHeader>
-        {target && (
-          <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">Name</label>
-              <Input value={name} onChange={(e) => setName(e.target.value)} disabled={submitting} />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">Email</label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} disabled={submitting} />
-            </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">Role</label>
-              <Select value={role} onValueChange={setRole} disabled={submitting}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {roleOptions.map((r) => (
-                    <SelectItem key={r} value={r}>
-                      {ROLE_LABEL[r] ?? r}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {formError && <p className="text-xs text-danger-text">{formError}</p>}
-            <DialogFooter>
-              <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
-                {submitting ? 'Saving…' : 'Save Changes'}
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Reset Password dialog
-// ---------------------------------------------------------------------------
-
-function ResetPasswordDialog({
-  target,
-  onOpenChange,
-}: {
-  target: AdminUser | null
-  onOpenChange: (open: boolean) => void
-}) {
-  const [password, setPassword] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (target) {
-      setPassword('')
-      setFormError(null)
-    }
-  }, [target])
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    if (submitting) return
-    if (!target) return
-    if (password.length < 8) {
-      setFormError('Password must be at least 8 characters.')
-      return
-    }
-    setSubmitting(true)
-    setFormError(null)
-    try {
-      await post(`/admin/users/${target.id}/reset-password`, { password })
-      toast.success(`Password reset for ${target.name}`, { description: 'They have been signed out of every active session.' })
-      setPassword('')
-      onOpenChange(false)
-    } catch (err) {
-      setFormError(errMsg(err, 'Failed to reset password.'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <Dialog open={target != null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Reset Password</DialogTitle>
-        </DialogHeader>
-        {target && (
-          <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-            <p className="text-xs text-muted-foreground">
-              Setting a new password for <span className="text-foreground">{target.email}</span> immediately signs
-              them out of all active sessions.
-            </p>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-muted-foreground">New password</label>
-              <Input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={submitting}
-                placeholder="Min. 8 characters"
-                autoComplete="new-password"
-              />
-            </div>
-            {formError && <p className="text-xs text-danger-text">{formError}</p>}
-            <DialogFooter>
-              <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
-                {submitting ? 'Resetting…' : 'Reset Password'}
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Outlet Access dialog
-// ---------------------------------------------------------------------------
-
-function OutletAccessDialog({
-  target,
-  outlets,
-  onOpenChange,
-  onSaved,
-}: {
-  target: AdminUser | null
-  outlets: OutletSummary[]
-  onOpenChange: (open: boolean) => void
-  onSaved: () => void
-}) {
-  const [selected, setSelected] = useState<string[]>([])
-  const [submitting, setSubmitting] = useState(false)
-  const [formError, setFormError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (target) {
-      setSelected(target.outletIds)
-      setFormError(null)
-    }
-  }, [target])
-
-  async function handleSave() {
-    if (submitting) return
-    if (!target) return
-    setSubmitting(true)
-    setFormError(null)
-    try {
-      await put(`/admin/users/${target.id}/outlets`, { outlet_ids: selected })
-      toast.success(`Outlet access updated for ${target.name}`)
-      onOpenChange(false)
-      onSaved()
-    } catch (err) {
-      setFormError(errMsg(err, 'Failed to update outlet access.'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
-
-  return (
-    <Dialog open={target != null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-sm">
-        <DialogHeader>
-          <DialogTitle>Outlet Access</DialogTitle>
-        </DialogHeader>
-        {target && (
-          <div className="space-y-4 pt-2">
-            <p className="text-xs text-muted-foreground">
-              Outlets <span className="text-foreground">{target.name}</span> may act in.
-            </p>
-            <div className="max-h-64 space-y-1 overflow-y-auto rounded-md border border-border p-2">
-              {outlets.length === 0 && <p className="px-1 py-2 text-xs text-muted-foreground">No outlets configured.</p>}
-              {outlets.map((o) => {
-                const checked = selected.includes(o.id)
-                return (
-                  <label
-                    key={o.id}
-                    className="flex cursor-pointer items-center justify-between gap-3 rounded px-2 py-1.5 hover:bg-card/40"
-                  >
-                    <span className="text-sm text-foreground">
-                      {o.name} <span className="text-xs text-muted-foreground">({o.code})</span>
-                    </span>
-                    <Switch
-                      checked={checked}
-                      disabled={submitting}
-                      onCheckedChange={(v) =>
-                        setSelected((prev) => (v ? [...prev, o.id] : prev.filter((id) => id !== o.id)))
-                      }
-                    />
-                  </label>
-                )
-              })}
-            </div>
-            {formError && <p className="text-xs text-danger-text">{formError}</p>}
-            <DialogFooter>
-              <Button onClick={handleSave} disabled={submitting} className="w-full sm:w-auto">
-                {submitting ? 'Saving…' : 'Save Access'}
-              </Button>
-            </DialogFooter>
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-// ---------------------------------------------------------------------------
-// Activity dialog
-// ---------------------------------------------------------------------------
-
-function ActivityDialog({
-  target,
-  onOpenChange,
-}: {
-  target: AdminUser | null
-  onOpenChange: (open: boolean) => void
-}) {
-  const { data: rows = [], isLoading, error } = useQuery({
-    queryKey: ['admin', 'users', target?.id, 'activity'],
-    queryFn: async () => (await get<ActivityRow[]>(`/admin/users/${target!.id}/activity`)).data,
-    enabled: target != null,
-  })
-
-  return (
-    <Dialog open={target != null} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Activity{target ? ` — ${target.name}` : ''}</DialogTitle>
-        </DialogHeader>
-        <div className="max-h-96 overflow-y-auto">
-          {isLoading ? (
-            <p className="p-4 text-sm text-muted-foreground">Loading…</p>
-          ) : error ? (
-            <p className="p-4 text-sm text-danger-text">{errMsg(error, 'Failed to load activity.')}</p>
-          ) : rows.length === 0 ? (
-            <EmptyState icon={History} title="No activity yet" description="This user hasn't performed any audited actions." />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border hover:bg-transparent">
-                  <TableHead className="whitespace-nowrap">Time</TableHead>
-                  <TableHead>Action</TableHead>
-                  <TableHead>Description</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rows.map((r) => (
-                  <TableRow key={r.id} className="border-border align-top">
-                    <TableCell className="whitespace-nowrap text-xs tabular-nums text-muted-foreground">
-                      {fmtActivityTime(r.createdAt)}
-                    </TableCell>
-                    <TableCell>
-                      <span className="inline-block rounded bg-secondary px-1.5 py-0.5 font-mono text-[11px] text-ink-accent">
-                        {r.action}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{r.description ?? '—'}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </div>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-// ---------------------------------------------------------------------------
 // Permissions Matrix tab (Task 2 — real RBAC editor)
 // ---------------------------------------------------------------------------
 
@@ -824,7 +442,7 @@ export default function Users() {
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['admin', 'users'],
+    queryKey: ADMIN_USERS_KEY,
     queryFn: async () => (await get<AdminUser[]>('/admin/users')).data,
     enabled: isOwner,
   })
@@ -832,57 +450,18 @@ export default function Users() {
   const [editTarget, setEditTarget] = useState<AdminUser | null>(null)
   const [resetTarget, setResetTarget] = useState<AdminUser | null>(null)
   const [outletTarget, setOutletTarget] = useState<AdminUser | null>(null)
-  const [activityTarget, setActivityTarget] = useState<AdminUser | null>(null)
-  const [perfTarget, setPerfTarget] = useState<AdminUser | null>(null)
 
   const [security, setSecurity] = useState(() =>
     Object.fromEntries(SECURITY_CONTROLS.map((c) => [c.id, c.on])) as Record<string, boolean>,
   )
 
   function invalidateUsers() {
-    queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
-  }
-
-  // Ref-based in-flight guard — the dropdown menu item fires this from
-  // onClick, not a persistently-disabled button, so a ref (immediate, no
-  // re-render needed) is what actually stops a second click landing before
-  // the menu unmounts from double-blocking/unblocking the same account.
-  const blockingIdsRef = useRef<Set<string>>(new Set())
-
-  async function handleToggleBlock(u: AdminUser) {
-    if (blockingIdsRef.current.has(u.id)) return
-    blockingIdsRef.current.add(u.id)
-    const blocking = u.status === 'ACTIVE'
-    try {
-      await post(`/admin/users/${u.id}/${blocking ? 'block' : 'unblock'}`)
-      toast.success(`${u.name} ${blocking ? 'blocked' : 'unblocked'}`)
-      invalidateUsers()
-    } catch (err) {
-      toast.error(errMsg(err, `Failed to ${blocking ? 'block' : 'unblock'} user.`))
-    } finally {
-      blockingIdsRef.current.delete(u.id)
-    }
+    queryClient.invalidateQueries({ queryKey: ADMIN_USERS_KEY })
   }
 
   // Private sign-up link from the last invite, shown once in InviteLinkDialog.
   const [inviteLink, setInviteLink] = useState<InviteLinkInfo | null>(null)
-
-  // Same per-row ref guard as block/unblock: a double tap must not send two invitations.
-  const invitingIdsRef = useRef<Set<string>>(new Set())
-
-  async function handleResendInvite(u: AdminUser) {
-    if (invitingIdsRef.current.has(u.id)) return
-    invitingIdsRef.current.add(u.id)
-    try {
-      const { data } = await post<{ inviteUrl?: string | null }>(`/admin/users/${u.id}/invite`)
-      if (data?.inviteUrl) setInviteLink({ name: u.name, email: u.email, url: data.inviteUrl })
-      else toast.success(`Invitation sent to ${u.email}`)
-    } catch (err) {
-      toast.error(errMsg(err, 'Failed to send the invitation.'))
-    } finally {
-      invitingIdsRef.current.delete(u.id)
-    }
-  }
+  const { toggleBlock, resendInvite } = useUserAccountActions(setInviteLink)
 
   const kpi = useMemo(
     () => ({
@@ -977,7 +556,9 @@ export default function Users() {
                                 </AvatarFallback>
                               </Avatar>
                               <span className="font-medium text-foreground">
-                                {u.name}
+                                <Link to={`/users/${u.id}`} className="hover:underline">
+                                  {u.name}
+                                </Link>
                                 {isYou && <span className="ml-2 text-xs text-ink-accent">(you)</span>}
                               </span>
                             </div>
@@ -986,7 +567,7 @@ export default function Users() {
                           <TableCell>
                             <Badge
                               variant="outline"
-                              className={ROLE_CLASS[u.role] ?? 'bg-zinc-500/15 text-foreground border-zinc-500/30'}
+                              className={ROLE_CLASS[u.role] ?? ROLE_CLASS_FALLBACK}
                             >
                               {ROLE_LABEL[u.role] ?? u.role}
                             </Badge>
@@ -1006,11 +587,16 @@ export default function Users() {
                                 </Button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
+                                  <Link to={`/users/${u.id}`}>
+                                    <UserRound className="h-3.5 w-3.5" /> View profile
+                                  </Link>
+                                </DropdownMenuItem>
                                 <DropdownMenuItem onClick={() => setEditTarget(u)}>
                                   <Pencil className="h-3.5 w-3.5" /> Edit
                                 </DropdownMenuItem>
-                                {clerkEnabled && u.clerkLinked === false && u.status === 'ACTIVE' && (
-                                  <DropdownMenuItem onClick={() => void handleResendInvite(u)}>
+                                {canResendInvite(u, clerkEnabled) && (
+                                  <DropdownMenuItem onClick={() => void resendInvite(u)}>
                                     <Send className="h-3.5 w-3.5" /> Resend invite
                                   </DropdownMenuItem>
                                 )}
@@ -1020,15 +606,9 @@ export default function Users() {
                                 <DropdownMenuItem onClick={() => setOutletTarget(u)}>
                                   <MapPin className="h-3.5 w-3.5" /> Outlet access
                                 </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setActivityTarget(u)}>
-                                  <History className="h-3.5 w-3.5" /> Activity
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setPerfTarget(u)}>
-                                  <BarChart3 className="h-3.5 w-3.5" /> Performance
-                                </DropdownMenuItem>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem
-                                  onClick={() => handleToggleBlock(u)}
+                                  onClick={() => void toggleBlock(u)}
                                   className={active ? 'text-danger-text focus:text-danger-text' : 'text-ink-accent focus:text-ink-accent'}
                                 >
                                   {active ? (
@@ -1104,12 +684,6 @@ export default function Users() {
         outlets={outlets}
         onOpenChange={(o) => !o && setOutletTarget(null)}
         onSaved={invalidateUsers}
-      />
-      <ActivityDialog target={activityTarget} onOpenChange={(o) => !o && setActivityTarget(null)} />
-      <UserPerformanceDialog
-        target={perfTarget}
-        outlets={outlets}
-        onOpenChange={(o) => !o && setPerfTarget(null)}
       />
       <InviteLinkDialog invite={inviteLink} onClose={() => setInviteLink(null)} />
     </PageContainer>

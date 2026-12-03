@@ -26,6 +26,7 @@ const Settings = lazyPage('/settings')
 const Menu = lazyPage('/menu')
 const Printers = lazyPage('/printers')
 const UsersPage = lazyPage('/users')
+const UserProfile = lazyPage('/user-profile')
 const Orders = lazyPage('/orders')
 const Pos = lazyPage('/pos')
 const Brands = lazyPage('/brands')
@@ -100,6 +101,9 @@ export default function App() {
                     pathname against page keys the RBAC matrix never stores.
                     See OutletProfile.tsx for the scope-aware gate. */}
                 <Route path="outlets/:id" element={<OutletProfile />} />
+                {/* User profile — self-gates on '/users' for the same raw-pathname reason as
+                    employees/:id (the guard would match '/users/<uuid>' against page keys). */}
+                <Route path="users/:id" element={<UserProfile />} />
                 {/* Brand performance + comparison (D59) — self-gate on '/brands' for the same
                     raw-pathname reason as employees/:id. 'compare' is matched before ':id'. */}
                 <Route path="brands/compare" element={<BrandCompare />} />

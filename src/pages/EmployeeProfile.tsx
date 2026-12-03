@@ -136,7 +136,7 @@ interface Punch {
   status?: string | null
 }
 
-/** GET /admin/users/:id/performance (OWNER-only) — see UserPerformanceDialog. */
+/** GET /admin/users/:id/performance (OWNER-only) — see UserPerformancePanel. */
 // ---------------------------------------------------------------------------
 // Formatting / month helpers
 // ---------------------------------------------------------------------------
