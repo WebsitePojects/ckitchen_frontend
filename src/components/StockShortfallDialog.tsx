@@ -28,7 +28,7 @@ export default function StockShortfallDialog({
   const open = !!shortfalls && shortfalls.length > 0
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !pending && onClose()}>
-      <DialogContent className="sm:max-w-md" onPointerDownOutside={(e) => e.preventDefault()}>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader className="items-center text-center sm:items-start sm:text-left">
           <span className="relative mb-1 flex h-11 w-11 items-center justify-center rounded-full bg-amber-500/15 text-warn-text" aria-hidden>
             <span className="absolute inset-0 rounded-full bg-amber-500/25 motion-safe:animate-ping [animation-iteration-count:2]" />

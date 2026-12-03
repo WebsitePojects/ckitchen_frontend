@@ -66,7 +66,7 @@ export default function Topbar({ mobileNavOpen, onMobileNavChange }: TopbarProps
         >
           <Menu className="h-5 w-5" />
         </button>
-        <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0">
+        <SheetContent side="left" dismissOnOutsideClick className="w-72 border-sidebar-border bg-sidebar p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <Sidebar onNavigate={() => onMobileNavChange(false)} />
         </SheetContent>

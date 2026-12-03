@@ -27,14 +27,28 @@ const DialogOverlay = React.forwardRef<
 ))
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
+interface DialogContentProps
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+  /**
+   * One stray click outside must never discard what the user typed, so outside
+   * clicks are ignored by default. Pass this only for pure navigation/view
+   * panels with nothing to lose. Escape and the X button always close.
+   */
+  dismissOnOutsideClick?: boolean
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  DialogContentProps
+>(({ className, children, dismissOnOutsideClick = false, onInteractOutside, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
+      onInteractOutside={(event) => {
+        onInteractOutside?.(event)
+        if (!dismissOnOutsideClick) event.preventDefault()
+      }}
       className={cn(
         // w-[calc(100%-2rem)] + max-h-[90vh]/overflow-y-auto: near-full-width
         // and scrollable on mobile (375px) where a fixed max-w-lg dialog with

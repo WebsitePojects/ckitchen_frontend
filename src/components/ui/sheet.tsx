@@ -49,16 +49,27 @@ const sheetVariants = cva(
 
 interface SheetContentProps
   extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Content>,
-    VariantProps<typeof sheetVariants> {}
+    VariantProps<typeof sheetVariants> {
+  /**
+   * One stray click outside must never discard what the user typed, so outside
+   * clicks are ignored by default. Pass this only for pure navigation/view
+   * panels with nothing to lose. Escape and the X button always close.
+   */
+  dismissOnOutsideClick?: boolean
+}
 
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "right", className, children, ...props }, ref) => (
+>(({ side = "right", className, children, dismissOnOutsideClick = false, onInteractOutside, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
+      onInteractOutside={(event) => {
+        onInteractOutside?.(event)
+        if (!dismissOnOutsideClick) event.preventDefault()
+      }}
       className={cn(sheetVariants({ side }), className)}
       {...props}
     >

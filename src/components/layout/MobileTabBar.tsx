@@ -85,7 +85,7 @@ export default function MobileTabBar() {
       </ul>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto rounded-t-3xl border-border bg-card px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+        <SheetContent side="bottom" dismissOnOutsideClick className="max-h-[85dvh] overflow-y-auto rounded-t-3xl border-border bg-card px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-border" aria-hidden />
           <p className="eyebrow">Menu</p>
           <SheetTitle className="text-ws-title font-semibold tracking-tight">Everything else</SheetTitle>

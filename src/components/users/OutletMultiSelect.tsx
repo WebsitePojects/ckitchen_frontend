@@ -53,7 +53,6 @@ export default function OutletMultiSelect({
           <DropdownMenuCheckboxItem
             key={o.id}
             checked={selected.includes(o.id)}
-            onSelect={(e) => e.preventDefault()}
             onCheckedChange={() => toggle(o.id)}
           >
             {o.name} <span className="ml-1 text-xs text-muted-foreground">({o.code})</span>
