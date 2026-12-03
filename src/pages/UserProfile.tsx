@@ -206,6 +206,14 @@ export default function UserProfile() {
                 {target.name}
                 {isYou && <span className="ml-2 text-xs font-normal text-ink-accent">(you)</span>}
               </h1>
+              {isYou && (
+                <Link
+                  to="/profile"
+                  className="inline-flex min-h-11 items-center text-xs text-ink-accent underline-offset-4 hover:underline sm:min-h-0"
+                >
+                  Open My profile
+                </Link>
+              )}
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline" className={ROLE_CLASS[target.role] ?? ROLE_CLASS_FALLBACK}>
                   {ROLE_LABEL[target.role] ?? target.role}

@@ -114,6 +114,8 @@ interface AuthContextValue extends AuthState {
   logout: () => void
   /** Asks ORION again who the Clerk user is (after joining a workspace with a link). */
   reloadUser: () => void
+  /** Reflects a rename the server already accepted, so the person menu updates without a reload. */
+  updateUserName: (name: string) => void
   /** True when Clerk (Google / email) sign-in is configured for this deployment. */
   clerkEnabled: boolean
   /** The signed-in Clerk account's primary email, shown so people can tell which Google account they used. */
@@ -265,6 +267,19 @@ export function AuthProvider({ children, clerk }: { children: ReactNode; clerk?:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clerkLoaded, clerkSignedIn, clerkUserKey, state.token, reloadNonce])
 
+  // reloadUser() cannot serve this: it only re-runs the Clerk effect, which stands down in
+  // password-token mode, and a refetch would cost a round trip for a value the caller already
+  // holds. Patching in place works in both modes; the remembered copy is patched too so the
+  // old name does not flash back on the next reload.
+  const updateUserName = useCallback(
+    (name: string) => {
+      setState((s) => (s.user ? { ...s, user: { ...s.user, name } } : s))
+      const remembered = readLastUser(clerkUserKey)
+      if (remembered) saveLastUser(clerkUserKey, { ...remembered, name })
+    },
+    [clerkUserKey],
+  )
+
   const login = useCallback(async (email: string, password: string) => {
     const { data } = await apiClient.post<{ token: string; user: AuthUser }>(
       '/auth/login',
@@ -304,8 +319,8 @@ export function AuthProvider({ children, clerk }: { children: ReactNode; clerk?:
 
   const clerkEmail = clerk?.email ?? null
   const value = useMemo<AuthContextValue>(
-    () => ({ ...state, login, logout, reloadUser, clerkEnabled: !!clerk, clerkEmail }),
-    [state, login, logout, reloadUser, clerk, clerkEmail],
+    () => ({ ...state, login, logout, reloadUser, updateUserName, clerkEnabled: !!clerk, clerkEmail }),
+    [state, login, logout, reloadUser, updateUserName, clerk, clerkEmail],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

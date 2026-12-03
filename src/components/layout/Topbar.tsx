@@ -1,5 +1,5 @@
-import { Building2, LogOut, Menu, Monitor, Moon, Sun } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
+import { Building2, LogOut, Menu, Monitor, Moon, Sun, UserRound } from 'lucide-react'
+import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useOutlet, type SelectedOutlet } from '../../context/OutletContext'
 import { Avatar, AvatarFallback } from '../ui/avatar'
@@ -137,6 +137,12 @@ export default function Topbar({ mobileNavOpen, onMobileNavChange }: TopbarProps
               <p className="truncate text-sm font-medium text-foreground">{user?.name ?? '—'}</p>
               <p className="truncate text-xs text-muted-foreground">{user?.email ?? '—'}</p>
             </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem asChild className="gap-2">
+              <Link to="/profile">
+                <UserRound className="h-4 w-4" aria-hidden /> My profile
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <p className="eyebrow px-2 pb-1 pt-1.5">Theme</p>
             <DropdownMenuRadioGroup value={theme ?? 'light'} onValueChange={(v) => switchTo(v as 'light' | 'dark' | 'system')}>

@@ -27,6 +27,7 @@ const Menu = lazyPage('/menu')
 const Printers = lazyPage('/printers')
 const UsersPage = lazyPage('/users')
 const UserProfile = lazyPage('/user-profile')
+const MyProfile = lazyPage('/my-profile')
 const Orders = lazyPage('/orders')
 const Pos = lazyPage('/pos')
 const Brands = lazyPage('/brands')
@@ -104,6 +105,10 @@ export default function App() {
                 {/* User profile — self-gates on '/users' for the same raw-pathname reason as
                     employees/:id (the guard would match '/users/<uuid>' against page keys). */}
                 <Route path="users/:id" element={<UserProfile />} />
+                {/* Own account: every signed-in role may open it, so it is deliberately absent
+                    from the RBAC page matrix and sits outside <RequireAccess>. The API only
+                    ever returns the caller's own data. */}
+                <Route path="profile" element={<MyProfile />} />
                 {/* Brand performance + comparison (D59) — self-gate on '/brands' for the same
                     raw-pathname reason as employees/:id. 'compare' is matched before ':id'. */}
                 <Route path="brands/compare" element={<BrandCompare />} />
