@@ -1,6 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
-  <path d="M72 184 L128 128 L184 72" stroke="#08704F" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="72" cy="184" r="20" fill="#08704F"/>
-  <circle cx="128" cy="128" r="28" fill="#08704F"/>
-  <circle cx="184" cy="72" r="20" fill="#08704F"/>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B1712"/>
+      <stop offset="1" stop-color="#0F1F18"/>
+    </linearGradient>
+    <linearGradient id="belt" x1="72" y1="184" x2="184" y2="72" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#10B981"/>
+      <stop offset="1" stop-color="#6EF0BE"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+  <rect width="256" height="256" rx="58" fill="url(#tile)"/>
+  <circle cx="128" cy="128" r="92" stroke="#6EF0BE" stroke-opacity="0.27" stroke-width="6"/>
+  <g filter="url(#glow)" opacity="0.8">
+    <path d="M72 184 L128 128 L184 72" stroke="url(#belt)" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="72" cy="184" r="20" fill="#10B981"/>
+    <circle cx="184" cy="72" r="20" fill="#6EF0BE"/>
+  </g>
+  <path d="M72 184 L128 128 L184 72" stroke="url(#belt)" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="72" cy="184" r="20" fill="#10B981"/>
+  <circle cx="128" cy="128" r="28" fill="#41D6A2"/>
+  <circle cx="184" cy="72" r="20" fill="#6EF0BE"/>
+  <circle cx="46" cy="64" r="6" fill="#DEB028"/>
 </svg>

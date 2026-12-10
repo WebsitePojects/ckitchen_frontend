@@ -55,6 +55,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Skeleton } from '../components/ui/skeleton'
 import PageHeader from '../components/common/PageHeader'
+import PageHero from '../components/common/PageHero'
+import { useAuth } from '../auth/AuthContext'
 import KpiCard from '../components/common/KpiCard'
 import KpiRibbon from '../components/common/KpiRibbon'
 import PendingValue from '../components/common/PendingValue'
@@ -144,6 +146,16 @@ interface RawOrderDetail extends RawOrder {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+/** "Good morning, Ana" in the outlets' own timezone (Asia/Manila), not the viewer's device clock. */
+function greetingFor(name: string | undefined): string {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Manila' }).format(new Date()),
+  )
+  const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
+  const first = name?.trim().split(/\s+/)[0]
+  return first ? `Good ${part}, ${first}` : `Good ${part}`
+}
 
 /**
  * Aggregate item names + quantities across all print-job payloads for an order.
@@ -276,6 +288,7 @@ const BOARD_LIMIT = 500
 
 export default function Dashboard() {
   const { selectedOutletId, outlets } = useOutlet()
+  const { user } = useAuth()
   const [muted, setMuted]       = useState(false)
   // Default the feed to NEW orders (user directive 2026-07-07): the dashboard's
   // job is incoming work; switch to All/other statuses via the filter row.
@@ -627,9 +640,10 @@ export default function Dashboard() {
     <div className="flex min-h-full flex-col gap-6 px-4 py-6 sm:px-6">
 
       {/* ── Page header ────────────────────────────────────────────────────── */}
-      <PageHeader
-        title="Unified Order Dashboard"
-        subtitle="All orders across every brand & platform, in real time"
+      <PageHero
+        eyebrow={greetingFor(user?.name)}
+        title={<>Every outlet, <em className="not-italic text-ink-accent">one</em> view</>}
+        lead="All orders across every brand & platform, in real time"
         actions={
           <Button
             variant="outline"
