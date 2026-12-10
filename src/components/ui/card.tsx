@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils"
 
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
-   * Opt-in hover elevation — a subtle lift + deeper shadow on hover, 150ms
-   * transition. Off by default so tables/forms/static layouts don't bounce;
+   * Opt-in hover elevation — a subtle lift + deeper shadow on hover, 220ms
+   * reveal-eased transition. Off by default so tables/forms/static layouts don't bounce;
    * turn on for clickable/scannable surfaces like KPI tiles (W4 polish pass).
    */
   hoverable?: boolean
@@ -16,9 +16,9 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     <div
       ref={ref}
       className={cn(
-        "rounded-xl border bg-card text-card-foreground shadow",
+        "rounded-xl border bg-card text-card-foreground shadow-card",
         hoverable &&
-          "transition-all duration-150 hover:-translate-y-px hover:shadow-lg hover:shadow-black/20",
+          "transition-[transform,box-shadow] duration-[220ms] ease-reveal hover:-translate-y-0.5 hover:shadow-card-hover",
         className
       )}
       {...props}

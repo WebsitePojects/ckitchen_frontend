@@ -77,7 +77,9 @@ export default function Topbar({ mobileNavOpen, onMobileNavChange }: TopbarProps
         {inPageTitles > 0 ? (
           // The page draws its own h1 (PageHeader): show where we are, plus the wordmark on phones.
           <>
-            <Wordmark className="lg:hidden" />
+            {/* Below sm the name collides with the outlet picker: mark only there. */}
+            <Wordmark compact className="sm:hidden" />
+            <Wordmark className="hidden sm:inline-flex lg:hidden" />
             {crumb && (
               <nav aria-label="Breadcrumb" className="hidden truncate text-sm lg:block">
                 <span className="text-muted-foreground">{crumb.group}</span>
@@ -102,7 +104,7 @@ export default function Topbar({ mobileNavOpen, onMobileNavChange }: TopbarProps
       {showOutletSwitcher && (
         <Select value={selectedOutletId} onValueChange={(value) => setSelectedOutletId(value as SelectedOutlet)}>
           <SelectTrigger
-            className="h-10 w-auto min-w-[7.5rem] max-w-[11rem] shrink-0 gap-1.5 rounded-full border-border bg-transparent px-3 text-xs text-foreground"
+            className="h-10 w-auto min-w-0 max-w-[11rem] shrink gap-1.5 rounded-full border-border bg-transparent px-3 text-xs text-foreground"
             aria-label="Select outlet"
           >
             <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />

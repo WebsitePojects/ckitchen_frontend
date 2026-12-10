@@ -48,43 +48,83 @@
     --sidebar-accent: 42 30% 84%;      /* nav hover/active #E5DCC9 (reads on the chrome) */
     --sidebar-accent-foreground: 161 87% 24%;
 
+    /* Motion + depth (2026-12, ported from Netpoleon WMS, tinted to ORION's warm ink #15201B).
+       Light = lit from above: top highlight, tight contact shadow, soft ambient. */
+    --ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-reveal: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --shadow-card:
+      inset 0 1px 0 rgb(255 255 255 / 0.9), 0 1px 2px rgb(21 32 27 / 0.06),
+      0 12px 28px -18px rgb(21 32 27 / 0.22);
+    --shadow-card-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 4px rgb(21 32 27 / 0.07),
+      0 22px 40px -20px rgb(21 32 27 / 0.3);
+    --shadow-float:
+      inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 6px rgb(21 32 27 / 0.08),
+      0 24px 56px -16px rgb(21 32 27 / 0.34);
+    --btn-hi: rgb(255 255 255 / 0.85);
+    --btn-lip: #CFC7B4;
+    --btn-ambient: 0 8px 14px -8px rgb(21 32 27 / 0.28);
+    --btn-primary-hi: rgb(255 255 255 / 0.2);
+    --btn-primary-lip: #063F2C;
+    --btn-primary-ambient: 0 10px 18px -8px rgb(6 63 44 / 0.5);
+    --btn-primary-glow: 0 0 0 transparent;
+
     color-scheme: light;
   }
 
   .dark {
-    /* Dark layering (2026-11-29): chrome darkest → canvas → cards lift lightest.
-       Sidebar/topbar are the near-black green chrome; the content canvas is a lighter
-       green-black; cards raise above it. All ink is #E8EFEA (>12:1 on every surface). */
-    --background: 158 18% 7%;          /* canvas #0F1915 (lighter than chrome, cards lift off it) */
-    --foreground: 137 18% 92%;         /* ink #E8EFEA 14.7:1 on canvas */
-    --card: 156 15% 11%;               /* surface #18211D 12.4:1 */
-    --card-foreground: 137 18% 92%;
-    --popover: 154 15% 13%;            /* raised #1D2824 */
-    --popover-foreground: 137 18% 92%;
-    --primary: 158 64% 52%;            /* fill #34D399, ink on it #04261A 8.42:1 */
-    --primary-foreground: 159 81% 8%;
-    --secondary: 154 14% 14%;          /* active #1F2A26 */
-    --secondary-foreground: 137 18% 92%;
-    --muted: 154 14% 14%;
-    --muted-foreground: 146 10% 66%;   /* muted #9FB0A6 7.3:1 on canvas */
-    --accent: 154 14% 14%;
-    --accent-foreground: 137 18% 92%;
-    --destructive: 7 62% 46%;          /* fill #BE4230, white 4.9:1 */
+    /* Dark layering (2026-12 recalm): neutral-leaning green-grey, one step per layer so cards
+       read by LIGHTNESS (ISO 9241-303), not by saturation: chrome < canvas < card < raised.
+       No pure black, no saturated large fills. Ratios measured vs canvas unless stated. */
+    --background: 150 11.8% 6.7%;      /* canvas #0F1311 */
+    --foreground: 144 11.1% 91.2%;     /* ink #E6EBE8 15.5:1 */
+    --card: 150 10.3% 11.4%;           /* surface #1A201D */
+    --card-foreground: 144 11.1% 91.2%;
+    --popover: 145.7 9.3% 14.7%;       /* raised #222925 */
+    --popover-foreground: 144 11.1% 91.2%;
+    --primary: 154.2 49% 48.4%;        /* fill #3FB884, ink on it #04170E 7.4:1 (calmer than #34D399) */
+    --primary-foreground: 151.6 70.4% 5.3%;
+    --secondary: 150 9.1% 17.3%;       /* active #28302C */
+    --secondary-foreground: 144 11.1% 91.2%;
+    --muted: 150 9.1% 17.3%;
+    --muted-foreground: 147.3 6.1% 64.9%; /* muted #A0ABA5 7.7:1 (5.7:1 on active) */
+    --accent: 150 9.1% 17.3%;
+    --accent-foreground: 144 11.1% 91.2%;
+    --destructive: 7.6 59.7% 46.7%;    /* fill #BE4230, white 4.9:1 */
     --destructive-foreground: 0 0% 100%;
-    --border: 153 12% 17%;             /* hairline #28322D (decorative) */
-    --input: 148 9% 40%;               /* field edge #5D7067 */
-    --ring: 155 77% 64%;
+    --border: 153.3 9.5% 18.6%;        /* hairline #2B3430 (decorative) */
+    --input: 148 6.6% 44.9%;           /* field edge #6B7A72 3.67:1 on surface */
+    --ring: 154.6 54.7% 62.7%;         /* #6CD4A8 */
 
-    --ink-accent: 155 77% 64%;         /* #5EEAB0 11.4:1 */
-    --danger-text: 7 100% 74%;         /* #FF8A7A */
-    --warn-text: 42 86% 63%;           /* #F2C14E */
-    --star: 42 86% 63%;
+    --ink-accent: 154.6 54.7% 62.7%;   /* #6CD4A8 10.1:1 */
+    --danger-text: 8.9 81.6% 72.4%;    /* #F2907F 7.4:1 on surface */
+    --warn-text: 41 76% 64.1%;         /* #E9BD5E 9.7:1 */
+    --star: 41 76% 64.1%;
 
-    --sidebar-background: 162 30% 4%;  /* chrome #070F0B — darkest layer (nav + header) */
-    --sidebar-foreground: 137 18% 92%;
-    --sidebar-border: 156 18% 11%;     /* #17231D visible on the dark chrome */
-    --sidebar-accent: 156 16% 13%;     /* nav hover/active #1B2721 */
-    --sidebar-accent-foreground: 155 77% 64%;
+    --sidebar-background: 150 14.3% 5.5%; /* chrome #0C100E, one calm layer for nav + header */
+    --sidebar-foreground: 144 11.1% 91.2%;
+    --sidebar-border: 154.3 10.4% 13.1%;  /* #1E2522 */
+    --sidebar-accent: 154.3 10.1% 13.5%;  /* nav hover/active #1F2623 */
+    --sidebar-accent-foreground: 154.6 54.7% 62.7%; /* #6CD4A8 */
+
+    /* Dark depth = lighter surfaces + 1px top highlight; float layers add a NEUTRAL soft
+       shadow (never an emerald glow, which reads as noise on hours-long sessions). */
+    --shadow-card:
+      inset 0 1px 0 rgb(255 255 255 / 0.05), 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-card-hover:
+      inset 0 1px 0 rgb(255 255 255 / 0.07), 0 2px 4px rgb(0 0 0 / 0.35),
+      0 14px 28px -14px rgb(0 0 0 / 0.5);
+    --shadow-float:
+      inset 0 1px 0 rgb(255 255 255 / 0.07), 0 2px 6px rgb(0 0 0 / 0.4),
+      0 24px 48px -12px rgb(0 0 0 / 0.5);
+    --btn-hi: rgb(255 255 255 / 0.06);
+    --btn-lip: #0A0D0B;
+    --btn-ambient: 0 6px 12px -8px rgb(0 0 0 / 0.5);
+    --btn-primary-hi: rgb(255 255 255 / 0.18);
+    --btn-primary-lip: #2C8A61;
+    --btn-primary-ambient: 0 6px 12px -8px rgb(0 0 0 / 0.5);
+    --btn-primary-glow: 0 0 18px -8px rgb(63 184 132 / 0.35); /* only the primary hover glows */
 
     color-scheme: dark;
   }
@@ -223,10 +263,59 @@
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
+    /* Duration alone leaves the lifted/pressed pose and the shimmer sweep; drop them outright. */
+    .btn-tactile,
+    .btn-tactile-primary {
+      transform: none !important;
+    }
+    .skeleton-shimmer {
+      animation: none !important;
+    }
   }
 }
 
 @layer components {
+  /* ── Tactile buttons: a 1px lip under the control reads as thickness; hover lifts onto a
+     taller lip, press sinks onto it and the lip collapses. Transition lives in button.tsx. ── */
+  .btn-tactile {
+    box-shadow: inset 0 1px 0 var(--btn-hi), 0 1px 0 var(--btn-lip), var(--btn-ambient);
+  }
+  .btn-tactile-primary {
+    box-shadow:
+      inset 0 1px 0 var(--btn-primary-hi), 0 1px 0 var(--btn-primary-lip),
+      var(--btn-primary-ambient);
+  }
+  /* Same recipe, red lip derived from the destructive fill so the token stays the one source. */
+  .btn-tactile-destructive {
+    --btn-primary-lip: color-mix(in srgb, hsl(var(--destructive)) 60%, black);
+  }
+  .btn-tactile:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 var(--btn-hi), 0 2px 0 var(--btn-lip), var(--btn-ambient), var(--btn-ambient);
+  }
+  .btn-tactile-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 1px 0 var(--btn-primary-hi), 0 2px 0 var(--btn-primary-lip),
+      var(--btn-primary-ambient), var(--btn-primary-ambient), var(--btn-primary-glow);
+  }
+  .btn-tactile:active:not(:disabled),
+  .btn-tactile-primary:active:not(:disabled) {
+    transform: translateY(1px) scale(0.98);
+    box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.18), 0 0 0 transparent;
+  }
+
+  /* Skeleton sweep: a soft highlight travelling across the muted ground (keyframes: tailwind). */
+  .skeleton-shimmer {
+    background-image: linear-gradient(
+      90deg,
+      hsl(var(--muted)) 25%,
+      hsl(var(--foreground) / 0.08) 50%,
+      hsl(var(--muted)) 75%
+    );
+    background-size: 200% 100%;
+  }
   /* ── Canvas depth: one very soft emerald glow from the top so the large content area
      isn't a flat slab. Kept low-alpha (TV-safe: no banding, no shimmer, no noise). ── */
   .app-canvas {
@@ -240,9 +329,20 @@
     background-size: 100% 100%, 22px 22px;
     background-attachment: local;
   }
+  /* Dark: no dot grid or emerald glow (visual noise over long sessions); only a barely-there
+     neutral vignette from the top so the canvas isn't a dead slab. */
+  .dark .app-canvas {
+    background-image: radial-gradient(130% 60% at 50% -10%, hsl(var(--foreground) / 0.025), transparent 60%);
+    background-size: 100% 100%;
+  }
   /* Chrome (sidebar/header) gets a faint top-down gradient for a sense of elevation. */
   .app-chrome {
     background-image: linear-gradient(180deg, hsl(var(--primary) / 0.04), transparent 28%);
+  }
+  /* Dark: elevation comes from surface lightness; a tint on the chrome would split it from
+     the flat canvas and add colour noise. */
+  .dark .app-chrome {
+    background-image: none;
   }
   /* Gentle per-page reveal on navigation (subtle; starts at 0.6 opacity, never blanks). */
   .page-enter {
@@ -299,7 +399,7 @@
   .status-warn { --status-color: hsl(var(--warn-text)); }
   .status-danger { --status-color: hsl(var(--danger-text)); }
   .status-info { --status-color: #2563EB; }
-  .dark .status-info { --status-color: #6B9BFF; }
+  .dark .status-info { --status-color: #86AEFF; } /* 7.8:1 on surface */
 }
 
 /* ── Chart tooltips: recharts paints each row in its series colour inline, which is unreadable
@@ -315,27 +415,7 @@
 .dark .auth-art-dark { display: block; }
 .dark .auth-art-light { display: none; }
 
-/* ── Theme switch: the new theme wipes in as a circle growing from the clicked control
-   (origin + radius set by ThemeToggle.tsx). The old theme holds still underneath. ── */
-:root {
-  --theme-x: 100%;
-  --theme-y: 0%;
-  --theme-r: 150vmax;
-}
-::view-transition-old(root) {
-  animation: none;
-}
-::view-transition-new(root) {
-  animation: ck-theme-reveal 520ms cubic-bezier(0.4, 0, 0.2, 1);
-}
-@keyframes ck-theme-reveal {
-  from {
-    clip-path: circle(0 at var(--theme-x) var(--theme-y));
-  }
-  to {
-    clip-path: circle(var(--theme-r) at var(--theme-x) var(--theme-y));
-  }
-}
+/* Theme-switch wipe CSS lives in src/styles/theme-wipe.css. */
 
 /* ── Scrollbars follow the theme ── */
 * {
