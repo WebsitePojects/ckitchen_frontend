@@ -1,0 +1,57 @@
+/* The wipe itself is driven from src/lib/theme-wipe.ts; these only stop the default cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Timings match Netpoleon's toggle (spring overshoot on the sun, reveal curve on the cut).
+   Sun turns anticlockwise and its rays retract while a disc slides in to carve the crescent. */
+.orion-theme-toggle svg {
+  overflow: visible;
+}
+.orion-theme-toggle .sun-core {
+  transform-origin: 12px 12px;
+  transition: transform 620ms var(--ease-spring);
+}
+.orion-theme-toggle .sun-rays {
+  transform-origin: 12px 12px;
+  transition:
+    transform 700ms var(--ease-spring),
+    opacity 320ms var(--ease-ui);
+}
+.orion-theme-toggle .moon-cut {
+  transition: transform 620ms var(--ease-reveal);
+  transform: translate(14px, -14px);
+}
+.orion-theme-toggle[data-dark='true'] .sun-core {
+  transform: scale(1.55) rotate(-90deg);
+}
+.orion-theme-toggle[data-dark='true'] .sun-rays {
+  transform: rotate(-180deg) scale(0.2);
+  opacity: 0;
+}
+.orion-theme-toggle[data-dark='true'] .moon-cut {
+  transform: translate(5px, -4px);
+}
+.orion-theme-toggle[data-dark='false'] .sun-rays {
+  transform: rotate(0deg) scale(1);
+}
+/* Soft warm glow on the moon only. */
+.orion-theme-toggle[data-dark='true'] svg {
+  filter: drop-shadow(0 0 6px rgb(255 190 110 / 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orion-theme-toggle .sun-core,
+  .orion-theme-toggle .sun-rays,
+  .orion-theme-toggle .moon-cut {
+    transition: none;
+  }
+}
