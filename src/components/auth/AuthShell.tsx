@@ -25,7 +25,7 @@ export default function AuthShell({ title, subtitle, children }: { title: string
         )}
         <Wordmark />
         <div className="max-w-lg">
-          <p className="text-ws-display font-semibold tracking-tight text-foreground">
+          <p className="font-display text-ws-display font-semibold tracking-tight text-foreground">
             Every brand and outlet, on one screen.
           </p>
           <p className="mt-3 text-ws-body text-muted-foreground">

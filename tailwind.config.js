@@ -9,6 +9,8 @@ export default {
     extend: {
       fontFamily: {
         sans: ['"Hanken Grotesk Variable"', 'system-ui', 'sans-serif'],
+        // Display face for the wordmark and large headings (src/main.tsx imports it).
+        display: ['"Space Grotesk Variable"', '"Hanken Grotesk Variable"', 'system-ui', 'sans-serif'],
       },
       // Size scale from src/index.css (five device classes, interpolated). Use these instead
       // of fixed px sizes so text and controls grow and shrink together with the screen.

@@ -35,7 +35,7 @@ export default function Sidebar({ onNavigate, collapsed = false, onToggleCollaps
   useEffect(() => prefetchPages(accessibleKey ? accessibleKey.split('|') : []), [accessibleKey])
 
   return (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
+    <div className="app-chrome flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className={cn('flex h-16 shrink-0 items-center gap-2.5 border-b border-sidebar-border', collapsed ? 'justify-center px-0' : 'px-5')}>
         <Wordmark compact={collapsed} />
       </div>
