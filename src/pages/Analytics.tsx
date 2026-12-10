@@ -263,7 +263,8 @@ function BrandPerformanceSection({ from, to }: { from: string; to: string }) {
   const data = cached ?? EMPTY_LIST as ApiBrandPerf[]
 
   const weakest  = data.find(b => b.is_weakest)
-  const topBrand = data[0]  // API returns ranked top→weak
+  // API returns ranked top→weak; with no sales in range nobody is "top".
+  const topBrand = (data[0]?.revenue ?? 0) > 0 ? data[0] : undefined
 
   // Single-measure bar (revenue per brand) — ONE hue (CHART_SINGLE), never a
   // rainbow across brands; the only highlight is the weakest brand in red.
@@ -322,7 +323,8 @@ function BrandPerformanceSection({ from, to }: { from: string; to: string }) {
                     interval={0}
                   />
                   <YAxis
-                    tickFormatter={v => `₱${((v as number) / 1000).toFixed(0)}k`}
+                    domain={[0, (max: number) => (max > 0 ? max : 1000)]}
+                    tickFormatter={v => fmtPHPTick(v as number)}
                     tick={{ fontSize: 11, fill: CHART_TICK }}
                     tickLine={false}
                     axisLine={false}
@@ -826,6 +828,16 @@ interface ApiProductPerf {
 }
 
 const PRODUCT_TOP_N = 10
+
+/** Axis tick that stays distinct at every scale: ₱0, ₱850, ₱1.2k, ₱12k, ₱1.5M. */
+function fmtPHPTick(v: number): string {
+  const abs = Math.abs(v)
+  const trim = (n: number, digits: number) => n.toFixed(digits).replace(/\.0$/, '')
+  if (abs >= 1_000_000) return `₱${trim(v / 1_000_000, 1)}M`
+  if (abs >= 10_000) return `₱${trim(v / 1000, 0)}k`
+  if (abs >= 1000) return `₱${trim(v / 1000, 1)}k`
+  return `₱${v.toFixed(0)}`
+}
 
 /** Compact ₱ axis tick — full precision stays in the tooltip + table. */
 function fmtPHPAxis(v: number): string {
@@ -1378,7 +1390,7 @@ export default function Analytics() {
     const totalRevenue  = brandsKpi.reduce((s, b) => s + (b.revenue     ?? 0), 0)
     const totalOrders   = brandsKpi.reduce((s, b) => s + (b.order_count ?? 0), 0)
     const avgOrderValue = totalOrders > 0 ? totalRevenue / totalOrders : 0
-    const topBrand      = brandsKpi[0]?.name ?? '—'
+    const topBrand      = (brandsKpi[0]?.revenue ?? 0) > 0 ? brandsKpi[0].name : '—'
     return { totalRevenue, totalOrders, avgOrderValue, topBrand }
   })()
 
