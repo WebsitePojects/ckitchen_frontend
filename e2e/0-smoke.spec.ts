@@ -7,7 +7,8 @@ import { snap } from './helpers'
  */
 test('login page renders the Orion brand mark', async ({ page }) => {
   await page.goto('/login')
-  await expect(page.getByText('Orion', { exact: true })).toBeVisible()
+  // The wordmark renders twice (art panel on wide screens, above the form on narrow ones); one is visible.
+  await expect(page.locator('text="Orion" >> visible=true').first()).toBeVisible()
   await expect(page.getByLabel('Email address')).toBeVisible()
   await expect(page.getByLabel('Password')).toBeVisible()
   await snap(page, 'smoke-login')

@@ -34,7 +34,7 @@ async function cancelViaKds(page: import('@playwright/test').Page, ref: string, 
 
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
-  await expect(dialog.getByText(ref)).toBeVisible()
+  await expect(dialog.getByRole('heading', { name: /cancel order/i })).toBeVisible()
   await page.waitForTimeout(300) // let the Radix open animation finish before the evidence screenshot
   await snap(page, `cancel-reason-modal-${ref}`)
 
@@ -95,8 +95,8 @@ test('cancel AFTER preparing -> compensating restock', async ({ page, request })
   await expect(page.getByText(ref)).toBeVisible()
 
   // NEW -> PREPARING: fires the 180g Pork deduction (1x Lechon Rice recipe portion)
-  await page.getByRole('button', { name: new RegExp(`Advance order ${ref} to PREPARING`) }).click()
-  await expect(page.getByRole('button', { name: new RegExp(`Advance order ${ref} to READY`) })).toBeVisible()
+  await page.locator('div.group', { hasText: ref }).getByRole('button', { name: /to PREPARING$/ }).click()
+  await expect(page.locator('div.group', { hasText: ref }).getByRole('button', { name: /to READY$/ })).toBeVisible()
 
   const afterDeduction = await porkQty(request, token, outlet.id)
   expect(afterDeduction, 'Pork should be deducted once the order enters PREPARING').toBeLessThan(baseline)

@@ -42,14 +42,14 @@ test.describe('Order lifecycle x aggregator', () => {
       await snap(page, `kds-${aggregator.toLowerCase()}-1-new`)
 
       // NEW -> PREPARING (business-rules.md #2: ingredient deduction fires here)
-      await page.getByRole('button', { name: new RegExp(`Advance order ${ref} to PREPARING`) }).click()
-      const toReady = page.getByRole('button', { name: new RegExp(`Advance order ${ref} to READY`) })
+      await page.locator('div.group', { hasText: ref }).getByRole('button', { name: /to PREPARING$/ }).click()
+      const toReady = page.locator('div.group', { hasText: ref }).getByRole('button', { name: /to READY$/ })
       await expect(toReady).toBeVisible()
       await snap(page, `kds-${aggregator.toLowerCase()}-2-preparing`)
 
       // PREPARING -> READY
       await toReady.click()
-      const toCompleted = page.getByRole('button', { name: new RegExp(`Advance order ${ref} to COMPLETED`) })
+      const toCompleted = page.locator('div.group', { hasText: ref }).getByRole('button', { name: /to COMPLETED$/ })
       await expect(toCompleted).toBeVisible()
       await snap(page, `kds-${aggregator.toLowerCase()}-3-ready`)
 

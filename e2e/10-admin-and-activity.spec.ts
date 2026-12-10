@@ -39,21 +39,11 @@ test.describe('Admin console + brand activity log', () => {
     await request.patch(`/api/v1/brands/${brand.id}`, { headers: auth, data: { is_active: true } })
 
     await loginUI(page, ACCOUNTS.OWNER)
-    await page.goto('/brands')
-
-    // Open that brand's Activity log dialog (scope to its card).
-    const card = page
-      .locator('div')
-      .filter({ hasText: brand.name })
-      .filter({ has: page.getByRole('button', { name: /activity log/i }) })
-      .last()
-    await card.getByRole('button', { name: /activity log/i }).click()
-
-    const dialog = page.getByRole('dialog')
-    await expect(dialog).toBeVisible()
-    await expect(dialog.getByText(new RegExp(brand.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))).toBeVisible()
-    // At least one transition pill rendered (events fell in the current month).
-    await expect(dialog.getByText(/Active|Inactive/).first()).toBeVisible({ timeout: 10_000 })
+    // D59: a brand card opens its performance page; the activity log lives on the
+    // Activity Log page's Brands tab, deep-linked by brand id.
+    await page.goto(`/audit?tab=brands&brand=${brand.id}`)
+    const main = page.getByRole('main')
+    await expect(main.getByText(/Active|Inactive/).first()).toBeVisible({ timeout: 10_000 })
     await snap(page, 'brand-activity-log')
   })
 })

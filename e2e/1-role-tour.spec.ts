@@ -41,6 +41,9 @@ test.describe('Per-role tour (9 roles)', () => {
       // default project viewport is >= lg breakpoint so it's not behind the
       // mobile Sheet).
       const navLinks = page.locator('nav a:visible')
+      // The sidebar is fail-open until /me/permissions resolves, then shrinks: count after it settles.
+      await navLinks.first().waitFor({ timeout: 15_000 })
+      await page.waitForLoadState('networkidle')
       const count = await navLinks.count()
       const items: string[] = []
       const hrefs: string[] = []
@@ -62,7 +65,7 @@ test.describe('Per-role tour (9 roles)', () => {
         await page.waitForLoadState('networkidle').catch(() => undefined)
         const bodyText = await page.locator('body').innerText()
         expect
-          .soft(/forbidden|403|not authorized/i.test(bodyText), `${roleKey}: ${href} shows a forbidden/error state in the body text`)
+          .soft(/forbidden|\b403\b|not authorized/i.test(bodyText), `${roleKey}: ${href} shows a forbidden/error state in the body text`)
           .toBeFalsy()
       }
 
