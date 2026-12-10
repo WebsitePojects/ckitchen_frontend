@@ -73,6 +73,7 @@ import DataTable from '../components/common/DataTable'
 import EmptyState from '../components/common/EmptyState'
 import BrandList from '../components/menu/BrandList'
 import SearchableDropdown from '../components/SearchableDropdown'
+import { formatQuantity } from '../lib/units'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -1570,7 +1571,7 @@ export default function Menu() {
                       <div className="min-w-0">
                         <p className="truncate text-xs font-medium text-foreground">{item.ingredient.name}</p>
                         <p className="mt-0.5 tabular-nums text-[11px] text-muted-foreground">
-                          {item.quantity} {item.ingredient.unit} (threshold: {item.ingredient.lowStockThreshold} {item.ingredient.unit})
+                          {formatQuantity(item.quantity, item.ingredient.unit)} (threshold: {formatQuantity(item.ingredient.lowStockThreshold, item.ingredient.unit)})
                         </p>
                       </div>
                     </li>

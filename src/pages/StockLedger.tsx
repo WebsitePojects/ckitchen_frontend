@@ -3,6 +3,7 @@ import { ListOrdered, ArrowDownToLine, ArrowUpFromLine, Layers, Search } from 'l
 import { toast } from 'sonner'
 import PageContainer from '../components/layout/PageContainer'
 import PageHeader from '../components/common/PageHeader'
+import { formatQuantity } from '../lib/units'
 import KpiCard from '../components/common/KpiCard'
 import KpiRibbon from '../components/common/KpiRibbon'
 import PendingValue from '../components/common/PendingValue'
@@ -229,7 +230,7 @@ export default function StockLedger() {
                     </span>
                   </TableCell>
                   <TableCell className="text-right font-medium tabular-nums text-foreground">
-                    {Number(e.quantity ?? 0).toLocaleString()}
+                    {formatQuantity(e.quantity ?? 0)}
                   </TableCell>
                   <TableCell className="text-right tabular-nums text-muted-foreground">
                     ₱{Number(e.unitCost ?? 0).toLocaleString()}

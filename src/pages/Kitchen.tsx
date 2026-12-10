@@ -50,6 +50,7 @@ import { Button } from '../components/ui/button'
 import { useAuth } from '../auth/AuthContext'
 import type { UserRole } from '../auth/AuthContext'
 import { hasRole } from '../auth/access'
+import { formatQuantity } from '../lib/units'
 import { onSocketEvent } from '../lib/socket'
 import type { LowStockAlert, StockPayload } from '../lib/socket'
 import {
@@ -265,7 +266,7 @@ function OrderCard({ order, brand, stationId, now: _now, onAdvance, onCancel, ad
         <span
           title={`Placed ${formatTime(order.placedAt)}`}
           className={[
-            'shrink-0 text-sm font-bold tabular-nums font-mono',
+            'shrink-0 text-sm font-bold tabular-nums',
             isOverdue ? 'text-danger-text' : 'text-muted-foreground',
           ].join(' ')}
         >
@@ -483,7 +484,7 @@ export default function Kitchen() {
     const unsubStock = onSocketEvent('stock.updated', (payload: StockPayload) => {
       if (payload.warehouseType === 'KITCHEN' && payload.quantity < 20) {
         toast.info(`Stock updated: ${payload.ingredientName}`, {
-          description: `${payload.quantity} remaining in Kitchen`,
+          description: `${formatQuantity(payload.quantity)} remaining in Kitchen`,
           duration: 4000,
         })
       }
@@ -492,7 +493,7 @@ export default function Kitchen() {
     // lowstock.alert (Business Rule #8 — non-negotiable prominent alert)
     const unsubLowstock = onSocketEvent('lowstock.alert', (alert: LowStockAlert) => {
       toast.error(`Low stock: ${alert.ingredientName}`, {
-        description: `${alert.quantity} remaining — threshold is ${alert.threshold}`,
+        description: `${formatQuantity(alert.quantity)} remaining — threshold is ${formatQuantity(alert.threshold)}`,
         duration: 10_000,
         icon: <AlertTriangle className="h-4 w-4" />,
       })

@@ -349,7 +349,7 @@ function OrderCard({ order, now: _now, stage, canAct, disabledReason, busy, onAc
         </span>
         <span
           className={cn(
-            'flex shrink-0 items-center gap-1 font-mono text-sm font-bold tabular-nums',
+            'flex shrink-0 items-center gap-1 text-sm font-bold tabular-nums',
             hasDeadline ? countdownColorClass : 'text-muted-foreground',
           )}
           data-testid={hasDeadline ? 'accept-countdown' : undefined}

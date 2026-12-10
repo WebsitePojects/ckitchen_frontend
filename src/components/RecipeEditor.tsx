@@ -87,10 +87,6 @@ function toNum(v: number | string | null | undefined): number | undefined {
   return Number.isFinite(n) ? n : undefined
 }
 
-function fmtQty(n: number): string {
-  return n % 1 === 0 ? String(n) : n.toFixed(2)
-}
-
 // ─── Ingredient combobox (searchable) ───────────────────────────────────────
 
 interface IngredientComboboxProps {
@@ -220,7 +216,7 @@ function IngredientCombobox({
                         {ing.name} <span className="text-muted-foreground">({ing.unit})</span>
                       </span>
                       <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                        {avail === null ? 'no stock' : `${fmtQty(avail)} ${ing.unit}`}
+                        {avail === null ? 'no stock' : formatQuantity(avail, ing.unit)}
                       </span>
                     </button>
                   </li>

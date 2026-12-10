@@ -242,7 +242,7 @@ export default function Tv() {
             />
             {socketStatus === 'connected' ? 'Live' : 'Offline'}
           </span>
-          <span className="font-mono text-2xl font-bold tabular-nums text-foreground">{clock}</span>
+          <span className="text-2xl font-bold tabular-nums text-foreground">{clock}</span>
         </div>
       </header>
 

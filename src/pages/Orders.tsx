@@ -347,7 +347,7 @@ export default function Orders() {
           <EmptyState
             icon={ReceiptText}
             title="No orders"
-            description="Start the simulator on the Dashboard to generate orders."
+            description="Orders from GrabFood, foodpanda and the counter appear here as they arrive."
           />
         ) : (
           <Table>

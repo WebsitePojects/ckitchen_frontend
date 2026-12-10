@@ -219,11 +219,6 @@ interface Adjustment {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-function formatQty(qty: number | string, unit: string): string {
-  const n = typeof qty === 'string' ? Number(qty) : qty
-  return `${n % 1 === 0 ? n : n.toFixed(2)} ${unit}`
-}
-
 function toNum(v: number | string | null | undefined): number | undefined {
   if (v === undefined || v === null) return undefined
   const n = typeof v === 'string' ? Number(v) : v
@@ -433,32 +428,32 @@ function StockTable({
                     </TableCell>
                     <TableCell className="px-4 py-2.5 text-right">
                       <span
-                        className={`font-mono tabular-nums text-sm font-semibold ${isAlert ? 'text-danger-text' : 'text-foreground'}`}
+                        className={`tabular-nums text-sm font-semibold ${isAlert ? 'text-danger-text' : 'text-foreground'}`}
                       >
-                        {formatQty(row.quantity, row.ingredient.unit)}
+                        {formatQuantity(row.quantity, row.ingredient.unit)}
                       </span>
                       {reserved > 0 && (
-                        <span className="mt-0.5 block font-mono tabular-nums text-[10px] text-warn-text">
-                          {formatQty(reserved, row.ingredient.unit)} reserved
+                        <span className="mt-0.5 block tabular-nums text-[10px] text-warn-text">
+                          {formatQuantity(reserved, row.ingredient.unit)} reserved
                         </span>
                       )}
                     </TableCell>
                     <TableCell className="px-4 py-2.5 text-right">
                       <span
-                        className={`font-mono tabular-nums text-sm font-semibold ${isAlert ? 'text-danger-text' : showRisk ? 'text-warn-text' : 'text-muted-foreground'}`}
+                        className={`tabular-nums text-sm font-semibold ${isAlert ? 'text-danger-text' : showRisk ? 'text-warn-text' : 'text-muted-foreground'}`}
                       >
-                        {formatQty(available, row.ingredient.unit)}
+                        {formatQuantity(available, row.ingredient.unit)}
                       </span>
                     </TableCell>
                     <TableCell className="px-4 py-2.5 text-right">
-                      <span className="font-mono tabular-nums text-xs text-muted-foreground">
-                        {row.ingredient.lowStockThreshold} {row.ingredient.unit}
+                      <span className="tabular-nums text-xs text-muted-foreground">
+                        {formatQuantity(row.ingredient.lowStockThreshold, row.ingredient.unit)}
                       </span>
                     </TableCell>
                     <TableCell className="px-4 py-2.5 text-right">
                       {daysLeft === null ? (
                         <span
-                          className="font-mono text-sm text-muted-foreground"
+                          className="text-sm text-muted-foreground"
                           title="No consumption in the last 7 days"
                         >
                           —
@@ -466,7 +461,7 @@ function StockTable({
                       ) : (
                         <span
                           className={[
-                            'font-mono tabular-nums text-sm font-semibold',
+                            'tabular-nums text-sm font-semibold',
                             daysLeft <= 1
                               ? 'text-danger-text'
                               : daysLeft <= 3
@@ -478,7 +473,7 @@ function StockTable({
                         </span>
                       )}
                       {dailyConsumption > 0 && (
-                        <span className="mt-0.5 block font-mono tabular-nums text-[10px] text-muted-foreground">
+                        <span className="mt-0.5 block tabular-nums text-[10px] text-muted-foreground">
                           ≈{fmtDays(dailyConsumption)} {row.ingredient.unit}/day
                         </span>
                       )}
@@ -822,8 +817,8 @@ function ItoList({
                   return (
                     <li key={it.id} className="flex items-center gap-2 text-sm text-foreground">
                       <span className="font-medium">{ing?.name ?? it.ingredientId}</span>
-                      <span className="ml-auto font-mono tabular-nums text-xs text-muted-foreground">
-                        {formatQty(it.quantity, ing?.unit ?? '')}
+                      <span className="ml-auto tabular-nums text-xs text-muted-foreground">
+                        {formatQuantity(it.quantity, ing?.unit ?? '')}
                       </span>
                     </li>
                   )
@@ -990,10 +985,6 @@ function AdjustmentsPanel({
                   const ing = adj.ingredient ?? ingredientsById.get(adj.ingredientId)
                   const unit = adj.ingredient?.unit ?? ing?.unit ?? ''
                   const name = adj.ingredient?.name ?? ing?.name ?? adj.ingredientId
-                  const qtyNum = Number(adj.quantity)
-                  const qtyLabel = Number.isFinite(qtyNum)
-                    ? `${qtyNum % 1 === 0 ? qtyNum : qtyNum.toFixed(2)}`
-                    : String(adj.quantity)
                   const isOut = adj.direction === 'OUT'
                   const requester = adj.requested_by_name ?? adj.requestedBy ?? '—'
                   const isDeciding = deciding.has(adj.id)
@@ -1009,10 +1000,10 @@ function AdjustmentsPanel({
                       </TableCell>
                       <TableCell className="px-4 py-2.5 text-right">
                         <span
-                          className={`font-mono tabular-nums text-sm font-semibold ${isOut ? 'text-danger-text' : 'text-ink-accent'}`}
+                          className={`tabular-nums text-sm font-semibold ${isOut ? 'text-danger-text' : 'text-ink-accent'}`}
                         >
                           {isOut ? '−' : '+'}
-                          {qtyLabel} {unit}
+                          {formatQuantity(adj.quantity, unit)}
                         </span>
                         <span className="mt-0.5 block text-[10px] uppercase tracking-wide text-muted-foreground">
                           {isOut ? 'Write-off' : 'Add'}
@@ -1318,7 +1309,7 @@ export default function Inventory() {
     // lowstock.alert — Business Rule #8 — non-negotiable alert, 10 s TTL
     const unsubLowstock = onSocketEvent('lowstock.alert', (alert: LowStockAlert) => {
       toast.error(
-        `LOW STOCK: ${alert.ingredientName} — ${alert.quantity} remaining (threshold: ${alert.threshold})`,
+        `LOW STOCK: ${alert.ingredientName} — ${formatQuantity(alert.quantity)} remaining (threshold: ${formatQuantity(alert.threshold)})`,
         { duration: 10_000 },
       )
       // Also highlight the row on the table

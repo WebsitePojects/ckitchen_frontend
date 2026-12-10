@@ -620,7 +620,7 @@ export default function Printers() {
                 loading={loading}
                 searchPlaceholder="Search by order ref…"
                 emptyTitle="No print jobs"
-                emptyDescription="Start the simulator to generate orders and print jobs."
+                emptyDescription="Kitchen tickets appear here as orders arrive."
                 pageSize={10}
               />
             </CardContent>
