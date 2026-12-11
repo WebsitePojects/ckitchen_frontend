@@ -787,28 +787,31 @@ export default function Dashboard() {
               />
             ) : (
               <ResponsiveContainer width="100%" height={240}>
-                <BarChart data={topBrandsData} margin={{ top: 4, right: 8, bottom: 4, left: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} vertical={false} />
+                {/* Horizontal bars: up to six brand names never fit under vertical bars in a third-width card. */}
+                <BarChart data={topBrandsData} layout="vertical" margin={{ top: 4, right: 12, bottom: 4, left: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID} horizontal={false} />
                   <XAxis
-                    dataKey="name"
-                    tick={{ fontSize: 10, fill: CHART_TICK }}
-                    tickLine={false}
-                    axisLine={{ stroke: CHART_GRID }}
-                    interval={0}
-                  />
-                  <YAxis
+                    type="number"
                     allowDecimals={false}
                     tick={{ fontSize: 11, fill: CHART_TICK }}
                     tickLine={false}
+                    axisLine={{ stroke: CHART_GRID }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    tick={{ fontSize: 11, fill: CHART_TICK }}
+                    tickLine={false}
                     axisLine={false}
-                    width={28}
+                    interval={0}
+                    width={104}
                   />
                   <Tooltip
                     formatter={(v) => [`${v} orders`, 'Orders']}
                     contentStyle={CHART_TOOLTIP_STYLE}
                     cursor={{ fill: CHART_CURSOR_FILL }}
                   />
-                  <Bar dataKey="count" fill={CHART_SINGLE} radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill={CHART_SINGLE} radius={[0, 4, 4, 0]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>
             )}

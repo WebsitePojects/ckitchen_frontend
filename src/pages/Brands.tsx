@@ -84,7 +84,9 @@ export default function Brands() {
       />
 
       <KpiRibbon loading={loading}>
-        <KpiCard icon={Tags} label="Brands" value={`${active} active / ${brands.length}`} />
+        <KpiCard icon={Tags} label="Active brands" value={active}>
+          <p className="text-xs text-muted-foreground">of {brands.length} brands</p>
+        </KpiCard>
         <KpiCard icon={CheckCircle2} label="Profitable" value={hasPerf ? counts.profitable : '—'} loading={loading || performance.isPending} />
         <KpiCard icon={TrendingDown} label="Losing money" value={hasPerf ? counts.losing : '—'} loading={loading || performance.isPending} />
         <KpiCard icon={TrendingUp} label="Growing" value={hasPerf ? counts.growing : '—'} loading={loading || performance.isPending} />
