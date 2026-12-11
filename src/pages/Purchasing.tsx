@@ -5,7 +5,7 @@
  *
  * Flow: requester raises a PR (DRAFT) → Submit (budget-checked: over-budget
  * WARNS, never blocks — BUDGET_ENFORCEMENT='WARN') → OWNER approves/rejects →
- * purchasing raises a PO (optionally FROM the approved PR) → Send → warehouse
+ * purchasing raises a PO (optionally FROM the approved PR) → Issue → warehouse
  * receives (RR posts stock IN to the receiving user's MAIN warehouse).
  *
  * Role gates mirror the backend requireRole sets exactly (OWNER always passes
@@ -21,14 +21,17 @@ import type { ColumnDef } from '@tanstack/react-table'
 import {
   CheckCircle2,
   ClipboardList,
+  FileDown,
   FilePlus2,
   PackageCheck,
   Plus,
   Send,
+  Stamp,
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { get, post } from '../lib/api'
+import { apiClient, get, post } from '../lib/api'
+import { filenameFromContentDisposition, resolveBlobErrorMessage, triggerBlobDownload } from '../lib/download'
 import { useAuth } from '../auth/AuthContext'
 import { hasRole } from '../auth/access'
 import PageContainer from '../components/layout/PageContainer'
@@ -72,7 +75,7 @@ function StatusPill({ status }: { status: string }) {
     <span
       className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${statusPillClass(status)}`}
     >
-      {status}
+      {status === 'SENT' ? 'Issued' : status}
     </span>
   )
 }
@@ -282,11 +285,24 @@ export default function Purchasing() {
     if (!startBusy(`send:${po.id}`)) return
     try {
       await post(`/purchase-orders/${po.id}/send`)
-      toast.success(`${po.poNo} sent to ${supplierById.get(po.supplierId)?.name ?? 'supplier'}.`)
+      toast.success(`${po.poNo} issued to ${supplierById.get(po.supplierId)?.name ?? 'supplier'}.`)
       void queryClient.invalidateQueries({ queryKey: ['purchase-orders'] })
       void queryClient.invalidateQueries({ queryKey: ['po-detail'] })
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to send purchase order.')
+      toast.error(err instanceof Error ? err.message : 'Failed to issue purchase order.')
+    } finally {
+      endBusy()
+    }
+  }
+
+  async function downloadPoPdf(po: PurchaseOrder) {
+    if (!startBusy(`pdf:${po.id}`)) return
+    try {
+      const res = await apiClient.get(`/purchase-orders/${po.id}/pdf`, { responseType: 'blob' })
+      const disposition = (res.headers as Record<string, string> | undefined)?.['content-disposition']
+      triggerBlobDownload(res.data as Blob, filenameFromContentDisposition(disposition, `${po.poNo}.pdf`))
+    } catch (err) {
+      toast.error('PDF download failed', { description: await resolveBlobErrorMessage(err) })
     } finally {
       endBusy()
     }
@@ -515,6 +531,18 @@ export default function Purchasing() {
           const po = row.original
           return (
             <div className="flex justify-end gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void downloadPoPdf(po)}
+                disabled={busy === `pdf:${po.id}`}
+                aria-label={`Download ${po.poNo} as PDF`}
+                title="Download PDF"
+                className="h-7 text-xs"
+              >
+                <FileDown className="h-3 w-3" />
+                PDF
+              </Button>
               {po.status === 'DRAFT' && canPo && (
                 <Button
                   size="sm"
@@ -523,8 +551,8 @@ export default function Purchasing() {
                   disabled={busy === `send:${po.id}`}
                   className="h-7 text-xs"
                 >
-                  <Send className="h-3 w-3" />
-                  Send
+                  <Stamp className="h-3 w-3" />
+                  Issue PO
                 </Button>
               )}
               {(po.status === 'SENT' || po.status === 'PARTIAL') && canReceive && (
@@ -706,7 +734,7 @@ export default function Purchasing() {
             loading={rrsLoading}
             searchPlaceholder="Search receiving reports…"
             emptyTitle="No receiving reports"
-            emptyDescription="Receive a SENT purchase order to post the first one."
+            emptyDescription="Receive an issued purchase order to post the first one."
           />
         </TabsContent>
       </Tabs>
