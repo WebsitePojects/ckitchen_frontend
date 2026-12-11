@@ -65,7 +65,7 @@ export const ROLE_ORDER = [
 export async function loginUI(page: Page, account: SeedAccount): Promise<void> {
   await page.goto('/login')
   await page.getByLabel('Email address').fill(account.email)
-  await page.getByLabel('Password').fill(account.password)
+  await page.getByLabel('Password', { exact: true }).fill(account.password)
   await page.getByRole('button', { name: /sign in/i }).click()
   await page.waitForURL((url) => url.pathname === account.landing, { timeout: 10_000 })
 }

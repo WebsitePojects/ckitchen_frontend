@@ -41,6 +41,7 @@ import { Badge } from '../components/ui/badge'
 import { Switch } from '../components/ui/switch'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
+import { PasswordInput } from '../components/ui/password-input'
 import {
   Select,
   SelectContent,
@@ -271,8 +272,7 @@ function CreateUserDialog({
             <label className="text-xs font-medium text-muted-foreground">
               Password{clerkEnabled ? ' (optional)' : ''}
             </label>
-            <Input
-              type="password"
+            <PasswordInput
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={submitting}

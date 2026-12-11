@@ -13,6 +13,12 @@
  * unless stated.
  */
 @layer base {
+  /* Edge/IE draw their own reveal and clear buttons inside password fields; PasswordInput has one. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+
   :root {
     --background: 44 35% 94%;          /* canvas #F5F2EA paper */
     --foreground: 153 21% 10%;         /* ink #15201B 14.97:1 */

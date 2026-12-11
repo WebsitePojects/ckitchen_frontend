@@ -10,6 +10,6 @@ test('login page renders the Orion brand mark', async ({ page }) => {
   // The wordmark renders twice (art panel on wide screens, above the form on narrow ones); one is visible.
   await expect(page.locator('text="Orion" >> visible=true').first()).toBeVisible()
   await expect(page.getByLabel('Email address')).toBeVisible()
-  await expect(page.getByLabel('Password')).toBeVisible()
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
   await snap(page, 'smoke-login')
 })

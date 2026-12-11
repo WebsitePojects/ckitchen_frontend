@@ -7,6 +7,7 @@ import type { OutletSummary } from '../../context/OutletContext'
 import { Switch } from '../ui/switch'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
+import { PasswordInput } from '../ui/password-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
 import type { InviteLinkInfo } from './InviteLinkDialog'
@@ -218,8 +219,7 @@ export function ResetPasswordDialog({
             </p>
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-muted-foreground">New password</label>
-              <Input
-                type="password"
+              <PasswordInput
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 disabled={submitting}

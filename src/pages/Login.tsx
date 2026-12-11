@@ -6,6 +6,7 @@ import { CKApiError, warmUpApi } from '../lib/api'
 import { pendingJoinToken } from '../lib/joinToken'
 import AuthShell from '../components/auth/AuthShell'
 import { Input } from '../components/ui/input'
+import { PasswordInput } from '../components/ui/password-input'
 import { Button } from '../components/ui/button'
 
 // Clerk's sign-in widget is its own chunk: password-only deployments never download it.
@@ -105,9 +106,8 @@ export default function Login() {
               Password
             </label>
             <div className="relative">
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}
